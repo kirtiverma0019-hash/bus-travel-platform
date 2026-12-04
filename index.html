@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bus & Travel Platform</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --input-border: #cbd5e1;
+      --input-bg: #ffffff;
+      --secondary-bg: #e2e8f0;
+      --secondary-text: #1e293b;
+      --comment-bg: #f8fafc;
+      --notice-bg: #eff6ff;
+      --notice-border: #bfdbfe;
+      --notice-text: #1e40af;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-border: #475569;
+      --input-bg: #0f172a;
+      --secondary-bg: #334155;
+      --secondary-text: #f1f5f9;
+      --comment-bg: #0f172a;
+      --notice-bg: #1e3a8a;
+      --notice-border: #2563eb;
+      --notice-text: #dbeafe;
+    }
+
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .container { max-width: 820px; margin: 0 auto; }
+    .hero-banner {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: var(--card);
+    }
+    .hero-banner svg {
+      display: block;
+      width: 100%;
+      height: 110px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .row > * { flex: 1 1 200px; }
+    input, select, textarea, button {
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--input-border);
+      font-size: 14px;
+    }
+    input, select, textarea {
+      background: var(--input-bg);
+      color: var(--text);
+    }
+    textarea { width: 100%; min-height: 80px; margin-bottom: 10px; resize: vertical; }
+    .title-input { width: 100%; margin-bottom: 10px; }
+    button { cursor: pointer; background: #2563eb; color: #fff; border: none; font-weight: 600; }
+    button.secondary { background: var(--secondary-bg); color: var(--secondary-text); }
+    button.danger { background: #dc2626; color: #fff; }
+    button.success { background: #16a34a; color: #fff; }
+    .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-hide { background: #fee2e2; color: #991b1b; }
+    .badge-trust { background: #e0e7ff; color: #3730a3; }
+    .meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .author-name { color: var(--text); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; font-size: 13px; }
+    .actions button { background: none; color: var(--text); padding: 4px 6px; font-weight: 500; }
+    .actions button.liked { color: #3b82f6; font-weight: 700; }
+    .actions button.report { color: #ef4444; margin-left: auto; }
+    .comments { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 10px; }
+    .comment-item { background: var(--comment-bg); padding: 7px 10px; border-radius: 6px; font-size: 13px; margin-bottom: 6px; }
+    .notice { background: var(--notice-bg); border: 1px solid var(--notice-border); color: var(--notice-text); padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; }
+    img.post-img { width: 100%; max-height: 280px; object-fit: cover; border-radius: 6px; margin-top: 8px; }
+    .review-item { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; background: var(--comment-bg); }
+    .small-muted { font-size: 12px; color: var(--muted); }
+    .map-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--comment-bg);
+      margin-top: 12px;
+    }
+    .route-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--card);
+    }
+    .pref-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--comment-bg);
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h2 id="appTitle" style="margin:0;">Traveler Community, Reviews, Route Planner & Alerts</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="uiLangSelect" aria-label="Language Selector">
+          <option value="en">English</option>
+          <option value="hi">Hinglish / Hindi</option>
+        </select>
+        <button type="button" class="secondary" id="themeToggle">Dark Mode</button>
+        <button type="button" class="secondary" id="tabFeed">Feed</button>
+        <button type="button" class="secondary" id="tabMine">My Posts</button>
+        <button type="button" class="secondary" id="tabMod">Moderation (<span id="modCount">0</span>)</button>
+      </div>
+    </div>
+
+    <div id="noticeBox" class="notice" style="display:none;"></div>
+
+    <div class="hero-banner" aria-label="Bus travel banner">
+      <svg viewBox="0 0 820 110" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1d4ed8" />
+            <stop offset="100%" stop-color="#0f766e" />
+          </linearGradient>
+        </defs>
+        <rect width="820" height="110" fill="url(#skyGrad)" />
+        <path d="M0 84 Q410 72 820 84 L820 110 L0 110 Z" fill="#1e293b" />
+        <line x1="0" y1="97" x2="820" y2="97" stroke="#facc15" stroke-width="2" stroke-dasharray="14 12" />
+        <rect x="640" y="54" width="110" height="34" rx="7" fill="#ffffff" />
+        <rect x="650" y="60" width="22" height="13" rx="2" fill="#93c5fd" />
+        <rect x="677" y="60" width="22" height="13" rx="2" fill="#93c5fd" />
+        <rect x="704" y="60" width="22" height="13" rx="2" fill="#93c5fd" />
+        <rect x="731" y="60" width="12" height="13" rx="2" fill="#bfdbfe" />
+        <circle cx="668" cy="89" r="7" fill="#0f172a" stroke="#e2e8f0" stroke-width="2" />
+        <circle cx="728" cy="89" r="7" fill="#0f172a" stroke="#e2e8f0" stroke-width="2" />
+        <text x="28" y="46" fill="#ffffff" font-size="20" font-weight="bold" font-family="Arial, sans-serif">
+          Smart Bus Routes, Live Alerts &amp; Traveler Community
+        </text>
+        <text x="28" y="70" fill="#e0f2fe" font-size="13" font-family="Arial, sans-serif">
+          Plan trips, compare traffic, read verified reviews, and share journey updates
+        </text>
+      </svg>
+    </div>
+
+    <!-- Advanced Notification System -->
+    <div class="card" id="notificationsSection">
+      <div class="top-bar" style="margin-bottom:8px;">
+        <div>
+          <h3 id="notifHeading" style="margin:0;">Notifications & Preferences</h3>
+          <div id="notifSubtext" class="small-muted">Real-time email & push alerts, delivery status, retry support, and history</div>
+        </div>
+        <button type="button" class="secondary" id="clearNotifHistoryBtn">Clear History</button>
+      </div>
+
+      <div class="pref-box">
+        <label style="cursor:pointer;">
+          <input type="checkbox" id="prefEmail" checked /> <span id="lblEmail">Email Channel</span>
+        </label>
+        <label style="cursor:pointer;">
+          <input type="checkbox" id="prefPush" checked /> <span id="lblPush">Push Channel</span>
+        </label>
+        <label style="cursor:pointer;">
+          <input type="checkbox" id="prefPromo" checked /> <span id="lblPromo">Promotional & Offer Alerts</span>
+        </label>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span id="lblAlertLang" class="small-muted">Alert Language:</span>
+          <select id="notifLangSelect" style="padding:5px 8px; font-size:12px;">
+            <option value="en">English</option>
+            <option value="hi">Hindi / Hinglish</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <select id="notifEventType">
+          <option value="booking_confirmed">Booking Confirmation</option>
+          <option value="booking_cancelled">Booking Cancellation</option>
+          <option value="schedule_change">Schedule / Delay Change</option>
+          <option value="journey_reminder">Upcoming Journey Reminder</option>
+          <option value="promo_offer">Promotional Offer / Discount</option>
+        </select>
+        <input type="text" id="notifDetailInput" placeholder="Trip / offer detail (e.g. Bus #UP14-204 at 6:15 AM)" value="Ghaziabad -> Dehradun Bus at 6:15 AM" />
+        <button type="button" id="sendTestNotifBtn">Send Real-Time Alert</button>
+      </div>
+
+      <div id="notificationsHistoryList" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- Interactive Route Planning Tool -->
+    <div class="card" id="routePlannerSection">
+      <div class="top-bar" style="margin-bottom:8px;">
+        <div>
+          <h3 id="plannerHeading" style="margin:0;">Interactive Route Planner</h3>
+          <div id="plannerSubtext" class="small-muted">Plan routes with waypoints, compare distance/time/traffic, and save favorite routes</div>
+        </div>
+        <select id="trafficLevelSelect">
+          <option value="Normal">Traffic: Normal</option>
+          <option value="Moderate">Traffic: Moderate (Delays)</option>
+          <option value="Heavy">Traffic: Heavy Congestion</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <input type="text" id="startInput" placeholder="Start location (e.g. Ghaziabad)" value="Ghaziabad" />
+        <input type="text" id="destInput" placeholder="Destination (e.g. Dehradun)" value="Dehradun" />
+        <input type="text" id="waypointsInput" placeholder="Waypoints comma separated (e.g. Meerut, Muzaffarnagar)" value="Meerut" />
+      </div>
+
+      <div class="row" style="align-items:center;">
+        <select id="sortRoutesSelect">
+          <option value="time">Compare by: Fastest Time</option>
+          <option value="distance">Compare by: Shortest Distance</option>
+          <option value="traffic">Compare by: Lowest Traffic Impact</option>
+        </select>
+        <button type="button" id="planRouteBtn">Find & Compare Routes</button>
+      </div>
+
+      <div id="routeOptionsList" style="margin-top:12px;"></div>
+
+      <div class="map-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong id="activeMapTitle">Interactive Map Preview</strong>
+          <span class="small-muted" id="activeMapTraffic"></span>
+        </div>
+        <p class="small-muted" id="activeMapPath" style="margin:6px 0;"></p>
+        <svg id="routeMapSvg" viewBox="0 0 600 130" width="100%" height="130" style="background:var(--card); border:1px solid var(--border); border-radius:6px;">
+          <line id="mapMainLine" x1="60" y1="65" x2="540" y2="65" stroke="#2563eb" stroke-width="5" stroke-linecap="round" />
+          <circle cx="60" cy="65" r="9" fill="#16a34a" />
+          <circle cx="540" cy="65" r="9" fill="#dc2626" />
+          <g id="mapWaypointsGroup"></g>
+          <text x="60" y="95" font-size="12" fill="currentColor" text-anchor="middle" id="svgStartLabel">Start</text>
+          <text x="540" y="95" font-size="12" fill="currentColor" text-anchor="middle" id="svgDestLabel">Dest</text>
+        </svg>
+      </div>
+
+      <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:10px;">
+        <h4 id="savedRoutesHeading" style="margin:0 0 8px 0;">Saved Routes</h4>
+        <div id="savedRoutesList" class="small-muted">No saved routes yet.</div>
+      </div>
+    </div>
+
+    <!-- Post-Journey Route Ratings & Reviews Section -->
+    <div class="card" id="routeReviewsSection">
+      <div class="top-bar" style="margin-bottom:8px;">
+        <div>
+          <h3 id="reviewsHeading" style="margin:0;">Route Ratings & Reviews</h3>
+          <div class="small-muted" id="routeSummaryText">Select a route to see average rating</div>
+        </div>
+        <select id="routeSelect">
+          <option value="Ghaziabad -> Dehradun">Ghaziabad -> Dehradun</option>
+          <option value="Delhi -> Manali">Delhi -> Manali</option>
+          <option value="Lucknow -> Varanasi">Lucknow -> Varanasi</option>
+        </select>
+      </div>
+
+      <form id="reviewForm" style="border-top:1px solid var(--border); padding-top:12px; margin-top:10px;">
+        <div class="row">
+          <select id="journeySelect">
+            <option value="JRN-101">Completed Journey #JRN-101 (Ghaziabad -> Dehradun)</option>
+            <option value="JRN-102">Completed Journey #JRN-102 (Delhi -> Manali)</option>
+            <option value="JRN-103">Completed Journey #JRN-103 (Lucknow -> Varanasi)</option>
+            <option value="JRN-UNFINISHED">Upcoming / Unfinished Trip #JRN-UNFINISHED</option>
+          </select>
+          <select id="ratingInput">
+            <option value="5">5 Stars - Excellent</option>
+            <option value="4">4 Stars - Good</option>
+            <option value="3">3 Stars - Average</option>
+            <option value="2">2 Stars - Poor</option>
+            <option value="1">1 Star - Bad</option>
+          </select>
+        </div>
+        <textarea id="reviewTextInput" placeholder="Write at least 15 characters about your completed bus journey..." required></textarea>
+        <button type="submit" id="submitReviewBtn">Submit Route Review</button>
+      </form>
+
+      <div id="reviewsList" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- Community Post Form -->
+    <form id="postForm" class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="communityFormHeading" style="margin:0;">Share Journey Story / Tip</h3>
+        <span class="badge" id="verifiedBadge">Verified User</span>
+      </div>
+      <div class="row">
+        <select id="topicInput">
+          <option value="Routes">Routes</option>
+          <option value="Destinations">Destinations</option>
+          <option value="Travel Advice">Travel Advice</option>
+        </select>
+        <input type="text" id="routeInput" placeholder="Route or place (e.g. Delhi - Manali)" />
+        <input type="url" id="imgInput" placeholder="Photo URL (optional)" />
+      </div>
+      <input type="text" id="titleInput" class="title-input" placeholder="Post title" required />
+      <textarea id="contentInput" placeholder="Share your bus journey experience or travel tip..." required></textarea>
+      <button type="submit" id="publishPostBtn">Publish Post</button>
+    </form>
+
+    <div class="top-bar">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;" id="topicFilters">
+        <button type="button" data-topic="All">All</button>
+        <button type="button" class="secondary" data-topic="Routes">Routes</button>
+        <button type="button" class="secondary" data-topic="Destinations">Destinations</button>
+        <button type="button" class="secondary" data-topic="Travel Advice">Travel Advice</button>
+      </div>
+      <label style="font-size:13px; cursor:pointer;">
+        <input type="checkbox" id="popularOnly" /> <span id="lblPopularOnly">Popular Posts</span>
+      </label>
+    </div>
+
+    <div id="postsList"></div>
+  </div>
+
+  <script>
+    const UI_LANG_KEY = "travel_ui_lang_v1";
+    const THEME_KEY = "travel_app_theme_v1";
+    const STORAGE_KEY = "travel_community_v1";
+    const REVIEWS_KEY = "travel_route_reviews_v1";
+    const SAVED_ROUTES_KEY = "travel_saved_routes_v1";
+    const NOTIF_PREFS_KEY = "travel_notif_prefs_v1";
+    const NOTIF_HISTORY_KEY = "travel_notif_history_v1";
+
+    const TRANSLATIONS = {
+      en: {
+        appTitle: "Traveler Community, Reviews, Route Planner & Alerts",
+        tabFeed: "Feed",
+        tabMine: "My Posts",
+        tabMod: "Moderation",
+        notifHeading: "Notifications & Preferences",
+        notifSubtext: "Real-time email & push alerts, delivery status, retry support, and history",
+        clearNotifHistoryBtn: "Clear History",
+        lblEmail: "Email Channel",
+        lblPush: "Push Channel",
+        lblPromo: "Promotional & Offer Alerts",
+        lblAlertLang: "Alert Language:",
+        sendTestNotifBtn: "Send Real-Time Alert",
+        plannerHeading: "Interactive Route Planner",
+        plannerSubtext: "Plan routes with waypoints, compare distance/time/traffic, and save favorite routes",
+        planRouteBtn: "Find & Compare Routes",
+        savedRoutesHeading: "Saved Routes",
+        reviewsHeading: "Route Ratings & Reviews",
+        submitReviewBtn: "Submit Route Review",
+        communityFormHeading: "Share Journey Story / Tip",
+        verifiedBadge: "Verified User",
+        publishPostBtn: "Publish Post",
+        lblPopularOnly: "Popular Posts"
+      },
+      hi: {
+        appTitle: "Yatri Community, Reviews, Route Planner & Alerts",
+        tabFeed: "Feed",
+        tabMine: "Meri Posts",
+        tabMod: "Moderation",
+        notifHeading: "Notifications aur Preferences",
+        notifSubtext: "Real-time email aur push alerts, delivery status, retry aur history",
+        clearNotifHistoryBtn: "History Saaf Karein",
+        lblEmail: "Email Channel",
+        lblPush: "Push Channel",
+        lblPromo: "Offers aur Promotions",
+        lblAlertLang: "Alert Bhasha:",
+        sendTestNotifBtn: "Alert Bhejein",
+        plannerHeading: "Interactive Route Planner",
+        plannerSubtext: "Waypoints jodein, distance/time/traffic compare karein aur routes save karein",
+        planRouteBtn: "Routes Khojein aur Compare Karein",
+        savedRoutesHeading: "Saved Routes",
+        reviewsHeading: "Route Ratings aur Reviews",
+        submitReviewBtn: "Review Submit Karein",
+        communityFormHeading: "Journey Story ya Tip Share Karein",
+        verifiedBadge: "Verified User",
+        publishPostBtn: "Post Karein",
+        lblPopularOnly: "Popular Posts"
+      }
+    };
+
+    const uiLangSelect = document.getElementById("uiLangSelect");
+
+    function getFallbackLang() {
+      const saved = localStorage.getItem(UI_LANG_KEY);
+      if (saved && TRANSLATIONS[saved]) return saved;
+      return "en";
+    }
+
+    function t(key) {
+      const lang = getFallbackLang();
+      if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) return TRANSLATIONS[lang][key];
+      return TRANSLATIONS.en[key] || key;
+    }
+
+    function applyUILanguage(lang) {
+      const safeLang = TRANSLATIONS[lang] ? lang : "en";
+      localStorage.setItem(UI_LANG_KEY, safeLang);
+      uiLangSelect.value = safeLang;
+      document.documentElement.lang = safeLang;
+
+      document.getElementById("appTitle").textContent = t("appTitle");
+      document.getElementById("tabFeed").textContent = t("tabFeed");
+      document.getElementById("tabMine").textContent = t("tabMine");
+      document.getElementById("tabMod").childNodes[0].nodeValue = `${t("tabMod")} (`;
+      document.getElementById("notifHeading").textContent = t("notifHeading");
+      document.getElementById("notifSubtext").textContent = t("notifSubtext");
+      document.getElementById("clearNotifHistoryBtn").textContent = t("clearNotifHistoryBtn");
+      document.getElementById("lblEmail").textContent = t("lblEmail");
+      document.getElementById("lblPush").textContent = t("lblPush");
+      document.getElementById("lblPromo").textContent = t("lblPromo");
+      document.getElementById("lblAlertLang").textContent = t("lblAlertLang");
+      document.getElementById("sendTestNotifBtn").textContent = t("sendTestNotifBtn");
+      document.getElementById("plannerHeading").textContent = t("plannerHeading");
+      document.getElementById("plannerSubtext").textContent = t("plannerSubtext");
+      document.getElementById("planRouteBtn").textContent = t("planRouteBtn");
+      document.getElementById("savedRoutesHeading").textContent = t("savedRoutesHeading");
+      document.getElementById("reviewsHeading").textContent = t("reviewsHeading");
+      document.getElementById("submitReviewBtn").textContent = t("submitReviewBtn");
+      document.getElementById("communityFormHeading").textContent = t("communityFormHeading");
+      document.getElementById("verifiedBadge").textContent = t("verifiedBadge");
+      document.getElementById("publishPostBtn").textContent = t("publishPostBtn");
+      document.getElementById("lblPopularOnly").textContent = t("lblPopularOnly");
+      updateThemeButtonText();
+    }
+
+    const CURRENT_USER = { name: "Kirti", verified: true };
+    const COMPLETED_JOURNEYS = {
+      "JRN-101": { route: "Ghaziabad -> Dehradun", completed: true },
+      "JRN-102": { route: "Delhi -> Manali", completed: true },
+      "JRN-103": { route: "Lucknow -> Varanasi", completed: true },
+      "JRN-UNFINISHED": { route: "Ghaziabad -> Dehradun", completed: false }
+    };
+    const MIN_REVIEW_CHARS = 15;
+    const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+    const themeToggle = document.getElementById("themeToggle");
+
+    function updateThemeButtonText() {
+      const isDark = document.body.classList.contains("dark");
+      themeToggle.textContent = isDark ? "Light Mode" : "Dark Mode";
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      document.body.classList.toggle("dark", isDark);
+      updateThemeButtonText();
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = document.body.classList.contains("dark") ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, nextTheme);
+      applyTheme(nextTheme);
+    });
+
+    uiLangSelect.addEventListener("change", () => {
+      applyUILanguage(uiLangSelect.value);
+    });
+
+    // Advanced Notification System State & Logic
+    const DEFAULT_NOTIF_PREFS = {
+      email: true,
+      push: true,
+      promo: true,
+      lang: "en"
+    };
+
+    const DEFAULT_NOTIF_HISTORY = [
+      {
+        id: 901,
+        type: "booking_confirmed",
+        isPromo: false,
+        channels: ["Email", "Push"],
+        lang: "en",
+        message: "Booking Confirmed: Ghaziabad -> Dehradun Bus at 6:15 AM",
+        status: "Delivered",
+        time: "Just now"
+      }
+    ];
+
+    let notifPrefs = JSON.parse(localStorage.getItem(NOTIF_PREFS_KEY) || "null") || DEFAULT_NOTIF_PREFS;
+    let notifHistory = JSON.parse(localStorage.getItem(NOTIF_HISTORY_KEY) || "null") || DEFAULT_NOTIF_HISTORY;
+
+    const prefEmailEl = document.getElementById("prefEmail");
+    const prefPushEl = document.getElementById("prefPush");
+    const prefPromoEl = document.getElementById("prefPromo");
+    const notifLangSelectEl = document.getElementById("notifLangSelect");
+
+    prefEmailEl.checked = Boolean(notifPrefs.email);
+    prefPushEl.checked = Boolean(notifPrefs.push);
+    prefPromoEl.checked = Boolean(notifPrefs.promo);
+    notifLangSelectEl.value = notifPrefs.lang || "en";
+
+    function saveNotifPrefs() {
+      notifPrefs = {
+        email: prefEmailEl.checked,
+        push: prefPushEl.checked,
+        promo: prefPromoEl.checked,
+        lang: notifLangSelectEl.value
+      };
+      localStorage.setItem(NOTIF_PREFS_KEY, JSON.stringify(notifPrefs));
+    }
+
+    function saveNotifHistory() {
+      localStorage.setItem(NOTIF_HISTORY_KEY, JSON.stringify(notifHistory));
+    }
+
+    function formatLocalizedAlert(type, detail, lang) {
+      const info = detail || "Bus Route Update";
+      if (lang === "hi") {
+        const mapHi = {
+          booking_confirmed: `Booking Confirm ho gayi: ${info}`,
+          booking_cancelled: `Booking Cancel ho gayi: ${info}`,
+          schedule_change: `Schedule mein badlav / delay: ${info}`,
+          journey_reminder: `Aapki yatra ka reminder: ${info}`,
+          promo_offer: `Special Offer aapke liye: ${info}`
+        };
+        return mapHi[type] || info;
+      }
+      const mapEn = {
+        booking_confirmed: `Booking Confirmed: ${info}`,
+        booking_cancelled: `Booking Cancelled: ${info}`,
+        schedule_change: `Schedule / Delay Update: ${info}`,
+        journey_reminder: `Upcoming Journey Reminder: ${info}`,
+        promo_offer: `Special Offer Alert: ${info}`
+      };
+      return mapEn[type] || info;
+    }
+
+    function renderNotifications() {
+      saveNotifPrefs();
+      saveNotifHistory();
+      const box = document.getElementById("notificationsHistoryList");
+      if (!notifHistory.length) {
+        box.innerHTML = `<div class="small-muted">No notifications in history.</div>`;
+        return;
+      }
+
+      box.innerHTML = notifHistory.map(n => {
+        const isDelivered = n.status === "Delivered";
+        return `
+          <div class="review-item" style="margin-bottom:8px;">
+            <div class="meta" style="margin-bottom:4px;">
+              <strong class="author-name">${escapeHtml(n.channels.join(" + "))}</strong>
+              <span class="badge ${isDelivered ? "" : "badge-hide"}">${escapeHtml(n.status)}</span>
+              <span>Lang: ${escapeHtml(n.lang.toUpperCase())}</span>
+              <span>• ${escapeHtml(n.time)}</span>
+            </div>
+            <div style="font-size:14px;">${escapeHtml(n.message)}</div>
+            ${!isDelivered ? `
+              <div style="margin-top:8px;">
+                <button type="button" class="secondary" style="padding:4px 10px; font-size:12px;" onclick="retryNotification(${n.id})">Retry Delivery</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("sendTestNotifBtn").addEventListener("click", () => {
+      saveNotifPrefs();
+      const type = document.getElementById("notifEventType").value;
+      const detail = document.getElementById("notifDetailInput").value.trim();
+      const isPromo = type === "promo_offer";
+
+      if (isPromo && !notifPrefs.promo) {
+        return showNotice("Promotional notifications off hain. Preferences mein on karein.");
+      }
+
+      const activeChannels = [];
+      if (notifPrefs.email) activeChannels.push("Email");
+      if (notifPrefs.push) activeChannels.push("Push");
+
+      if (!activeChannels.length) {
+        return showNotice("Kam se kam ek notification channel (Email ya Push) select karein.");
+      }
+
+      const simulatedFailed = type === "schedule_change" && notifHistory.length % 2 === 1;
+      const item = {
+        id: Date.now(),
+        type,
+        isPromo,
+        channels: activeChannels,
+        lang: notifPrefs.lang,
+        message: formatLocalizedAlert(type, detail, notifPrefs.lang),
+        status: simulatedFailed ? "Failed" : "Delivered",
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+
+      notifHistory.unshift(item);
+      renderNotifications();
+      showNotice(simulatedFailed ? "Delivery failed — Retry button se dubara bhejein." : "Real-time notification sent.");
+    });
+
+    window.retryNotification = (id) => {
+      notifHistory = notifHistory.map(n => n.id === id ? { ...n, status: "Delivered", time: "Retried now" } : n);
+      renderNotifications();
+      showNotice("Notification retry successful: Delivered.");
+    };
+
+    document.getElementById("clearNotifHistoryBtn").addEventListener("click", () => {
+      notifHistory = [];
+      renderNotifications();
+      showNotice("Notification history cleared.");
+    });
+
+    [prefEmailEl, prefPushEl, prefPromoEl, notifLangSelectEl].forEach(el => {
+      el.addEventListener("change", renderNotifications);
+    });
+
+    // Route Planner State & Logic
+    let savedRoutes = JSON.parse(localStorage.getItem(SAVED_ROUTES_KEY) || "[]");
+    let generatedRoutes = [];
+    let selectedRouteOptionId = null;
+
+    function getTrafficMultiplier(level) {
+      if (level === "Heavy") return 1.45;
+      if (level === "Moderate") return 1.2;
+      return 1.0;
+    }
+
+    function buildRouteCandidates(start, dest, waypoints, trafficLevel) {
+      const wpCount = waypoints.length;
+      const baseKm = 180 + wpCount * 22;
+      const mult = getTrafficMultiplier(trafficLevel);
+
+      const candidates = [
+        {
+          id: "highway",
+          name: "Express Highway Route",
+          distanceKm: baseKm,
+          baseMins: Math.round((baseKm / 52) * 60),
+          trafficImpactScore: trafficLevel === "Heavy" ? 8 : trafficLevel === "Moderate" ? 5 : 2,
+          note: "Fastest highway corridor with toll stops"
+        },
+        {
+          id: "bypass",
+          name: "City Bypass & Alternate Route",
+          distanceKm: baseKm + 14,
+          baseMins: Math.round(((baseKm + 14) / 48) * 60),
+          trafficImpactScore: trafficLevel === "Heavy" ? 5 : trafficLevel === "Moderate" ? 3 : 2,
+          note: "Avoids inner-city congestion when traffic builds up"
+        },
+        {
+          id: "shorter",
+          name: "Direct Link Route",
+          distanceKm: Math.max(60, baseKm - 12),
+          baseMins: Math.round((Math.max(60, baseKm - 12) / 42) * 60),
+          trafficImpactScore: trafficLevel === "Heavy" ? 9 : trafficLevel === "Moderate" ? 6 : 3,
+          note: "Shorter distance but narrower local stretches"
+        }
+      ];
+
+      return candidates.map(c => ({
+        ...c,
+        etaMins: Math.round(c.baseMins * mult),
+        delayMins: Math.round(c.baseMins * mult) - c.baseMins,
+        start,
+        dest,
+        waypoints,
+        trafficLevel
+      }));
+    }
+
+    function renderSavedRoutes() {
+      localStorage.setItem(SAVED_ROUTES_KEY, JSON.stringify(savedRoutes));
+      const box = document.getElementById("savedRoutesList");
+      if (!savedRoutes.length) {
+        box.innerHTML = "No saved routes yet.";
+        return;
+      }
+      box.innerHTML = savedRoutes.map((sr, idx) => `
+        <div class="comment-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <strong>${escapeHtml(sr.label)}</strong> — ${sr.distanceKm} km, ~${sr.etaMins} mins (${escapeHtml(sr.trafficLevel)} traffic)
+          </div>
+          <button type="button" class="secondary" style="padding:4px 8px; font-size:12px;" onclick="removeSavedRoute(${idx})">Remove</button>
+        </div>
+      `).join("");
+    }
+
+    window.removeSavedRoute = (idx) => {
+      savedRoutes.splice(idx, 1);
+      renderSavedRoutes();
+    };
+
+    function renderMapPreview(routeObj) {
+      const start = routeObj ? routeObj.start : (document.getElementById("startInput").value.trim() || "Start");
+      const dest = routeObj ? routeObj.dest : (document.getElementById("destInput").value.trim() || "Destination");
+      const wps = routeObj ? routeObj.waypoints : document.getElementById("waypointsInput").value.split(",").map(s => s.trim()).filter(Boolean);
+      const tLevel = routeObj ? routeObj.trafficLevel : document.getElementById("trafficLevelSelect").value;
+
+      document.getElementById("activeMapTitle").textContent = routeObj ? `Map: ${routeObj.name}` : "Interactive Map Preview";
+      document.getElementById("activeMapTraffic").textContent = `Traffic: ${tLevel}${routeObj ? ` (+${routeObj.delayMins} min delay)` : ""}`;
+
+      const pathParts = [start, ...wps, dest];
+      document.getElementById("activeMapPath").textContent = `Path: ${pathParts.join(" -> ")}`;
+      document.getElementById("svgStartLabel").textContent = start.slice(0, 14);
+      document.getElementById("svgDestLabel").textContent = dest.slice(0, 14);
+
+      const line = document.getElementById("mapMainLine");
+      line.setAttribute("stroke", tLevel === "Heavy" ? "#dc2626" : tLevel === "Moderate" ? "#d97706" : "#2563eb");
+
+      const group = document.getElementById("mapWaypointsGroup");
+      if (!wps.length) {
+        group.innerHTML = "";
+        return;
+      }
+      const span = 480;
+      group.innerHTML = wps.map((wp, i) => {
+        const cx = 60 + ((i + 1) / (wps.length + 1)) * span;
+        return `
+          <circle cx="${cx}" cy="65" r="6" fill="#f59e0b" />
+          <text x="${cx}" y="42" font-size="11" fill="currentColor" text-anchor="middle">${escapeHtml(wp.slice(0, 12))}</text>
+        `;
+      }).join("");
+    }
+
+    function planRoutes() {
+      const start = document.getElementById("startInput").value.trim() || "Ghaziabad";
+      const dest = document.getElementById("destInput").value.trim() || "Dehradun";
+      const waypoints = document.getElementById("waypointsInput").value.split(",").map(s => s.trim()).filter(Boolean);
+      const trafficLevel = document.getElementById("trafficLevelSelect").value;
+      const sortBy = document.getElementById("sortRoutesSelect").value;
+
+      generatedRoutes = buildRouteCandidates(start, dest, waypoints, trafficLevel);
+      generatedRoutes.sort((a, b) => {
+        if (sortBy === "distance") return a.distanceKm - b.distanceKm;
+        if (sortBy === "traffic") return a.trafficImpactScore - b.trafficImpactScore;
+        return a.etaMins - b.etaMins;
+      });
+
+      if (!selectedRouteOptionId || !generatedRoutes.some(r => r.id === selectedRouteOptionId)) {
+        selectedRouteOptionId = generatedRoutes[0].id;
+      }
+
+      const best = generatedRoutes[0];
+      const listEl = document.getElementById("routeOptionsList");
+      listEl.innerHTML = generatedRoutes.map(r => {
+        const isBest = r.id === best.id;
+        const isSelected = r.id === selectedRouteOptionId;
+        const fullLabel = `${r.start}${r.waypoints.length ? ` (${r.waypoints.join(" -> ")})` : ""} -> ${r.dest}`;
+        return `
+          <div class="route-card" style="${isSelected ? "border-color:#2563eb;" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong>${escapeHtml(r.name)}</strong>
+                ${isBest ? `<span class="badge" style="margin-left:6px;">Recommended</span>` : ""}
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="secondary" style="padding:5px 10px; font-size:12px;" onclick="selectRouteOnMap('${r.id}')">Show on Map</button>
+                <button type="button" style="padding:5px 10px; font-size:12px;" onclick="savePlannedRoute('${r.id}')">Save Route</button>
+              </div>
+            </div>
+            <div class="meta" style="margin-top:6px; margin-bottom:4px;">
+              <span>Distance: <strong>${r.distanceKm} km</strong></span>
+              <span>• Est. Time: <strong>${r.etaMins} mins</strong></span>
+              <span>• Delay: <strong>+${r.delayMins} mins</strong></span>
+              <span>• Traffic Impact: <strong>${r.trafficImpactScore}/10</strong></span>
+            </div>
+            <div class="small-muted">${escapeHtml(fullLabel)} — ${escapeHtml(r.note)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const active = generatedRoutes.find(r => r.id === selectedRouteOptionId) || generatedRoutes[0];
+      renderMapPreview(active);
+    }
+
+    window.selectRouteOnMap = (id) => {
+      selectedRouteOptionId = id;
+      planRoutes();
+    };
+
+    window.savePlannedRoute = (id) => {
+      const r = generatedRoutes.find(item => item.id === id);
+      if (!r) return;
+      const label = `${r.start}${r.waypoints.length ? ` via ${r.waypoints.join(", ")}` : ""} -> ${r.dest} (${r.name})`;
+      if (savedRoutes.some(item => item.label === label)) {
+        return showNotice("Yeh route pehle se saved hai.");
+      }
+      savedRoutes.push({
+        label,
+        distanceKm: r.distanceKm,
+        etaMins: r.etaMins,
+        trafficLevel: r.trafficLevel
+      });
+      renderSavedRoutes();
+      showNotice("Route saved for quick access.");
+    };
+
+    document.getElementById("planRouteBtn").addEventListener("click", planRoutes);
+    document.getElementById("trafficLevelSelect").addEventListener("change", planRoutes);
+    document.getElementById("sortRoutesSelect").addEventListener("change", planRoutes);
+
+    // Existing Posts & Reviews State
+    const DEFAULT_POSTS = [
+      {
+        id: 1,
+        author: "Rohan Verma",
+        verified: true,
+        topic: "Routes",
+        route: "Ghaziabad -> Dehradun",
+        title: "Morning Volvo route & highway stop update",
+        content: "Bus left on time, highway was smooth, and the breakfast stop was clean.",
+        imageUrl: "",
+        likes: 12,
+        liked: false,
+        comments: [{ id: 11, user: "Ananya", text: "Thanks for sharing!" }],
+        reports: 0,
+        hidden: false
+      }
+    ];
+
+    const DEFAULT_REVIEWS = [
+      {
+        id: 501,
+        author: "Rohan Verma",
+        verified: true,
+        route: "Ghaziabad -> Dehradun",
+        journeyId: "JRN-090",
+        rating: 5,
+        text: "Punctual departure, smooth suspension, and clean washroom halt.",
+        createdAt: Date.now() - 3 * 24 * 60 * 60 * 1000,
+        upvotes: 8,
+        upvotedByMe: false,
+        reports: 0,
+        hidden: false
+      },
+      {
+        id: 502,
+        author: "Neha Sharma",
+        verified: true,
+        route: "Ghaziabad -> Dehradun",
+        journeyId: "JRN-091",
+        rating: 4,
+        text: "Comfortable seats overall, slight delay near bypass traffic.",
+        createdAt: Date.now() - 5 * 24 * 60 * 60 * 1000,
+        upvotes: 6,
+        upvotedByMe: false,
+        reports: 0,
+        hidden: false
+      }
+    ];
+
+    let posts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_POSTS;
+    let reviews = JSON.parse(localStorage.getItem(REVIEWS_KEY) || "null") || DEFAULT_REVIEWS;
+    let currentTab = "feed";
+    let currentTopic = "All";
+
+    const postsList = document.getElementById("postsList");
+    const reviewsList = document.getElementById("reviewsList");
+    const noticeBox = document.getElementById("noticeBox");
+    const routeSelect = document.getElementById("routeSelect");
+
+    function savePosts() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    }
+
+    function saveReviews() {
+      localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
+    }
+
+    function showNotice(msg) {
+      noticeBox.textContent = msg;
+      noticeBox.style.display = "block";
+      setTimeout(() => { noticeBox.style.display = "none"; }, 3500);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderReviews() {
+      saveReviews();
+      const selectedRoute = routeSelect.value;
+      const routeAll = reviews.filter(r => r.route === selectedRoute && !r.hidden);
+      const avg = routeAll.length
+        ? (routeAll.reduce((sum, r) => sum + r.rating, 0) / routeAll.length).toFixed(1)
+        : "No ratings yet";
+
+      document.getElementById("routeSummaryText").textContent =
+        routeAll.length
+          ? `Average Rating: ${avg} / 5 (${routeAll.length} active reviews)`
+          : "No active ratings for this route yet";
+
+      if (!routeAll.length) {
+        reviewsList.innerHTML = `<div class="small-muted">No reviews available for ${escapeHtml(selectedRoute)}.</div>`;
+        return;
+      }
+
+      reviewsList.innerHTML = routeAll
+        .slice()
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map(r => {
+          const canEditText = r.author === CURRENT_USER.name && (Date.now() - r.createdAt) <= EDIT_WINDOW_MS;
+          const isTrusted = r.upvotes >= 5;
+          return `
+            <div class="review-item">
+              <div class="meta">
+                <strong class="author-name">${escapeHtml(r.author)}</strong>
+                <span class="badge">${r.rating} / 5 Stars</span>
+                ${isTrusted ? `<span class="badge badge-trust">Trusted Reviewer</span>` : ""}
+                <span>Journey: ${escapeHtml(r.journeyId)}</span>
+              </div>
+              <p style="margin:6px 0; font-size:14px;">${escapeHtml(r.text)}</p>
+              <div class="actions" style="margin-top:6px; padding-top:6px;">
+                <button type="button" class="${r.upvotedByMe ? "liked" : ""}" onclick="upvoteReview(${r.id})">Helpful (${r.upvotes})</button>
+                ${canEditText ? `<button type="button" onclick="editReviewText(${r.id})">Edit Review (Rating Locked)</button>` : ""}
+                <button type="button" class="report" onclick="reportReview(${r.id})">Report (${r.reports})</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+    }
+
+    document.getElementById("reviewForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!CURRENT_USER.verified) {
+        return showNotice("Sirf verified accounts hi review submit kar sakte hain.");
+      }
+
+      const journeyId = document.getElementById("journeySelect").value;
+      const journey = COMPLETED_JOURNEYS[journeyId];
+      const selectedRoute = routeSelect.value;
+
+      if (!journey || !journey.completed) {
+        return showNotice("Review sirf completed journey ke baad submit kiya ja sakta hai.");
+      }
+      if (journey.route !== selectedRoute) {
+        return showNotice(`Journey ${journeyId} (${journey.route}) selected route se match nahi karti.`);
+      }
+
+      const alreadyReviewed = reviews.some(
+        r => r.author === CURRENT_USER.name && r.journeyId === journeyId && r.route === selectedRoute
+      );
+      if (alreadyReviewed) {
+        return showNotice("Is journey ke liye is route ka review pehle hi submit ho chuka hai.");
+      }
+
+      const text = document.getElementById("reviewTextInput").value.trim();
+      if (text.length < MIN_REVIEW_CHARS) {
+        return showNotice(`Review kam se kam ${MIN_REVIEW_CHARS} characters ka hona chahiye.`);
+      }
+
+      const rating = Number(document.getElementById("ratingInput").value);
+      reviews.push({
+        id: Date.now(),
+        author: CURRENT_USER.name,
+        verified: true,
+        route: selectedRoute,
+        journeyId,
+        rating,
+        text,
+        createdAt: Date.now(),
+        upvotes: 0,
+        upvotedByMe: false,
+        reports: 0,
+        hidden: false
+      });
+
+      document.getElementById("reviewTextInput").value = "";
+      showNotice("Route review submit ho gaya.");
+      renderReviews();
+    });
+
+    window.upvoteReview = (id) => {
+      reviews = reviews.map(r => {
+        if (r.id !== id) return r;
+        const next = !r.upvotedByMe;
+        return { ...r, upvotedByMe: next, upvotes: next ? r.upvotes + 1 : Math.max(0, r.upvotes - 1) };
+      });
+      renderReviews();
+    };
+
+    window.editReviewText = (id) => {
+      const target = reviews.find(r => r.id === id);
+      if (!target) return;
+      if ((Date.now() - target.createdAt) > EDIT_WINDOW_MS) {
+        return showNotice("24 ghante ke baad review edit nahi kiya ja sakta aur rating lock rehti hai.");
+      }
+      const updated = prompt("Update review text (rating cannot be changed):", target.text);
+      if (updated === null) return;
+      const trimmed = updated.trim();
+      if (trimmed.length < MIN_REVIEW_CHARS) {
+        return showNotice(`Review kam se kam ${MIN_REVIEW_CHARS} characters ka hona chahiye.`);
+      }
+      reviews = reviews.map(r => r.id === id ? { ...r, text: trimmed } : r);
+      showNotice("Review text update ho gaya (rating unchanged).");
+      renderReviews();
+    };
+
+    window.reportReview = (id) => {
+      reviews = reviews.map(r => {
+        if (r.id !== id) return r;
+        const nextReports = r.reports + 1;
+        return { ...r, reports: nextReports, hidden: nextReports >= 3 };
+      });
+      showNotice("Review report kar diya gaya hai.");
+      renderReviews();
+    };
+
+    routeSelect.addEventListener("change", renderReviews);
+
+    function render() {
+      savePosts();
+      renderReviews();
+      const modItems = posts.filter(p => p.reports > 0 || p.hidden);
+      document.getElementById("modCount").textContent = modItems.length;
+
+      const popularOnly = document.getElementById("popularOnly").checked;
+      const visible = posts.filter(p => {
+        if (currentTab !== "moderation" && p.hidden) return false;
+        if (currentTab === "mine" && p.author !== CURRENT_USER.name) return false;
+        if (currentTab === "moderation" && p.reports === 0 && !p.hidden) return false;
+        if (currentTopic !== "All" && p.topic !== currentTopic) return false;
+        if (popularOnly && (p.likes + p.comments.length) < 10) return false;
+        return true;
+      });
+
+      if (!visible.length) {
+        postsList.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">No posts found.</div>`;
+        return;
+      }
+
+      postsList.innerHTML = visible.map(p => {
+        const isPopular = (p.likes + p.comments.length) >= 10;
+        return `
+          <div class="card">
+            <div class="meta">
+              <strong class="author-name">${escapeHtml(p.author)}</strong>
+              ${p.verified ? `<span class="badge">Verified</span>` : ""}
+              <span>${escapeHtml(p.topic)}</span>
+              <span>• ${escapeHtml(p.route)}</span>
+              ${isPopular ? `<span class="badge badge-warn">Popular</span>` : ""}
+              ${p.hidden ? `<span class="badge badge-hide">Hidden (${p.reports} reports)</span>` : ""}
+            </div>
+            <h4 style="margin:6px 0;">${escapeHtml(p.title)}</h4>
+            <p style="margin:0; font-size:14px; line-height:1.5;">${escapeHtml(p.content)}</p>
+            ${p.imageUrl ? `<img class="post-img" src="${escapeHtml(p.imageUrl)}" alt="Post image" />` : ""}
+
+            <div class="actions">
+              <button type="button" class="${p.liked ? "liked" : ""}" onclick="toggleLike(${p.id})">Like (${p.likes})</button>
+              <span>Comments (${p.comments.length})</span>
+              <button type="button" onclick="sharePost(${p.id})">Share</button>
+              <button type="button" class="report" onclick="reportPost(${p.id})">Report (${p.reports})</button>
+            </div>
+
+            ${currentTab === "moderation" ? `
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <button type="button" class="success" onclick="moderatePost(${p.id}, 'approve')">Approve</button>
+                <button type="button" class="danger" onclick="moderatePost(${p.id}, 'delete')">Delete</button>
+              </div>
+            ` : ""}
+
+            <div class="comments">
+              ${p.comments.map(c => `
+                <div class="comment-item"><strong>${escapeHtml(c.user)}:</strong> ${escapeHtml(c.text)}</div>
+              `).join("")}
+              <form class="row" style="margin-top:8px; margin-bottom:0;" onsubmit="addComment(event, ${p.id})">
+                <input type="text" name="comment" placeholder="Write a comment..." required />
+                <button type="submit" style="flex:0 0 auto;">Reply</button>
+              </form>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("postForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!CURRENT_USER.verified) return showNotice("Only verified users can post.");
+
+      const title = document.getElementById("titleInput").value.trim();
+      const content = document.getElementById("contentInput").value.trim();
+      if (!title || !content) return;
+
+      posts.unshift({
+        id: Date.now(),
+        author: CURRENT_USER.name,
+        verified: true,
+        topic: document.getElementById("topicInput").value,
+        route: document.getElementById("routeInput").value.trim() || "General",
+        imageUrl: document.getElementById("imgInput").value.trim(),
+        title,
+        content,
+        likes: 0,
+        liked: false,
+        comments: [],
+        reports: 0,
+        hidden: false
+      });
+
+      e.target.reset();
+      showNotice("Post published.");
+      render();
+    });
+
+    window.toggleLike = (id) => {
+      posts = posts.map(p => {
+        if (p.id !== id) return p;
+        const next = !p.liked;
+        return { ...p, liked: next, likes: next ? p.likes + 1 : Math.max(0, p.likes - 1) };
+      });
+      render();
+    };
+
+    window.addComment = (e, id) => {
+      e.preventDefault();
+      const input = e.target.elements.comment;
+      const text = input.value.trim();
+      if (!text) return;
+      posts = posts.map(p => p.id === id ? {
+        ...p,
+        comments: [...p.comments, { id: Date.now(), user: CURRENT_USER.name, text }]
+      } : p);
+      input.value = "";
+      render();
+    };
+
+    window.reportPost = (id) => {
+      posts = posts.map(p => {
+        if (p.id !== id) return p;
+        const nextReports = p.reports + 1;
+        return { ...p, reports: nextReports, hidden: nextReports >= 3 };
+      });
+      showNotice("Post reported for review.");
+      render();
+    };
+
+    window.moderatePost = (id, action) => {
+      if (action === "delete") {
+        posts = posts.filter(p => p.id !== id);
+      } else {
+        posts = posts.map(p => p.id === id ? { ...p, hidden: false, reports: 0 } : p);
+      }
+      render();
+    };
+
+    window.sharePost = async (id) => {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      const text = `${post.title} (${post.route}) - ${post.content}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: post.title, text, url: location.href }); return; } catch {}
+      }
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(`${text} ${location.href}`);
+        showNotice("Post copied to clipboard.");
+      }
+    };
+
+    document.getElementById("tabFeed").onclick = () => { currentTab = "feed"; render(); };
+    document.getElementById("tabMine").onclick = () => { currentTab = "mine"; render(); };
+    document.getElementById("tabMod").onclick = () => { currentTab = "moderation"; render(); };
+    document.getElementById("popularOnly").onchange = render;
+
+    document.querySelectorAll("#topicFilters button").forEach(btn => {
+      btn.onclick = () => {
+        currentTopic = btn.dataset.topic;
+        document.querySelectorAll("#topicFilters button").forEach(b => b.classList.add("secondary"));
+        btn.classList.remove("secondary");
+        render();
+      };
+    });
+
+    applyUILanguage(getFallbackLang());
+    renderNotifications();
+    planRoutes();
+    renderSavedRoutes();
+    render();
+  </script>
+</body>
+</html>
